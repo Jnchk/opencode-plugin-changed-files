@@ -13,6 +13,8 @@ function session(messages: unknown[], sync = vi.fn(async () => undefined)): Moun
           message: {
             list: () => messages,
             sync,
+            more: () => false,
+            loadMore: async () => undefined,
           },
         },
       },
@@ -54,5 +56,69 @@ describe("MessageHistorySource", () => {
   it("returns an empty ledger for an empty history", async () => {
     const source = new MessageHistorySource()
     await expect(source.load(session([], vi.fn(async () => undefined)))).resolves.toEqual([])
+  })
+
+  it("loads older pages until the latest turn has files", async () => {
+    const pages: unknown[][] = [
+      [{ id: "a2", type: "assistant", time: { created: 5, completed: 6 } }],
+      [
+        { id: "u1", type: "user", time: { created: 1 } },
+        { id: "a1", type: "assistant", time: { created: 2, completed: 3 }, snapshot: { files: ["src/a.ts"] } },
+      ],
+    ]
+    let page = 0
+    const loadMore = vi.fn(async () => {
+      page += 1
+    })
+    const fake = {
+      id: "s1",
+      key: "sidecar\ns1",
+      directory: "/repo",
+      server: {
+        data: {
+          session: {
+            message: {
+              list: () => pages[page],
+              sync: async () => undefined,
+              more: () => page < pages.length - 1,
+              loadMore,
+            },
+          },
+        },
+      },
+    } as unknown as MountedSession
+
+    const source = new MessageHistorySource({ maxExtraPages: 4 })
+    const turns = await source.load(fake)
+    expect(loadMore).toHaveBeenCalledTimes(1)
+    expect(turns).toHaveLength(1)
+    expect(turns[0]?.files[0]?.path).toBe("src/a.ts")
+  })
+
+  it("stops at the page budget", async () => {
+    let page = 0
+    const fake = {
+      id: "s1",
+      key: "sidecar\ns1",
+      directory: "/repo",
+      server: {
+        data: {
+          session: {
+            message: {
+              list: () => [{ id: `a${page}`, type: "assistant", time: { created: page + 1, completed: page + 2 } }],
+              sync: async () => undefined,
+              more: () => true,
+              loadMore: async () => {
+                page += 1
+              },
+            },
+          },
+        },
+      },
+    } as unknown as MountedSession
+
+    const source = new MessageHistorySource({ maxExtraPages: 2 })
+    await source.load(fake)
+    expect(page).toBe(2)
   })
 })

@@ -74,12 +74,38 @@ describe("FooterView (B)", () => {
     expect(document.body.textContent).toContain("Turn 1 of 1")
   })
 
-  it("calls onFile when a row is clicked", () => {
+  it("closes the card when clicking outside it", () => {
+    render(() => {
+      const [expanded, setExpanded] = createSignal(false)
+      return <FooterView {...props()} expanded={expanded()} onToggle={() => setExpanded((value) => !value)} />
+    })
+    fireEvent.click(document.querySelector('[aria-label="Show changed files"]')!)
+    expect(document.querySelector(".ocf-card")).not.toBeNull()
+    fireEvent.pointerDown(document.body)
+    expect(document.querySelector(".ocf-card")).toBeNull()
+  })
+
+  it("closes the card when clicking the pill again", () => {
+    render(() => {
+      const [expanded, setExpanded] = createSignal(false)
+      return <FooterView {...props()} expanded={expanded()} onToggle={() => setExpanded((value) => !value)} />
+    })
+    fireEvent.click(document.querySelector('[aria-label="Show changed files"]')!)
+    expect(document.querySelector(".ocf-card")).not.toBeNull()
+    const pill = document.querySelector('[aria-label="Hide changed files"]') as HTMLButtonElement
+    fireEvent.pointerDown(pill)
+    fireEvent.click(pill)
+    expect(document.querySelector(".ocf-card")).toBeNull()
+  })
+
+  it("calls onFile and closes the card when a row is clicked", () => {
     const onFile = vi.fn()
-    const { container } = render(() => <FooterView {...props({ expanded: true, onFile })} />)
-    const row = container.querySelector('[title="src/a.ts"]') as HTMLButtonElement
+    const onToggle = vi.fn()
+    render(() => <FooterView {...props({ expanded: true, onFile, onToggle })} />)
+    const row = document.querySelector('.ocf-row[title="src/a.ts"]') as HTMLButtonElement
     fireEvent.click(row)
     expect(onFile).toHaveBeenCalledWith("src/a.ts")
+    expect(onToggle).toHaveBeenCalled()
   })
 
   it("calls onReview", () => {
@@ -112,19 +138,19 @@ describe("FooterView (C)", () => {
         })}
       />
     ))
-    expect(container.textContent).toContain("+12 −3")
-    expect(container.textContent).toContain("+2 −0")
-    expect(container.textContent).toContain("modified")
+    expect(document.body.textContent).toContain("+12 −3")
+    expect(document.body.textContent).toContain("+2 −0")
+    expect(document.body.textContent).toContain("modified")
   })
 
   it("shows a retry action on error", () => {
     const onRetry = vi.fn()
     const failed = turn("u1", [file("src/a.ts")], { status: "error", message: "boom", retryable: true })
-    const { container } = render(() => (
+    render(() => (
       <FooterView {...props({ selected: failed, expanded: true, onRetry })} />
     ))
-    expect(container.textContent).toContain("Could not load changes")
-    const retry = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Retry")
+    expect(document.body.textContent).toContain("Could not load changes")
+    const retry = Array.from(document.querySelectorAll("button")).find((button) => button.textContent === "Retry")
     fireEvent.click(retry!)
     expect(onRetry).toHaveBeenCalled()
   })
@@ -138,6 +164,16 @@ describe("FooterView states", () => {
     expect(container.textContent).toContain("Changed files unavailable (Git snapshots required)")
   })
 
+  it("shows the unavailable state when expanded", () => {
+    const empty = turn("u1", [])
+    render(() => (
+      <FooterView
+        {...props({ turns: [empty], selected: empty, files: [], unavailable: true, showWhenEmpty: true, expanded: true })}
+      />
+    ))
+    expect(document.body.textContent).toContain("Changed files unavailable (Git snapshots required)")
+  })
+
   it("shows the empty state", () => {
     const empty = turn("u1", [])
     const { container } = render(() => (
@@ -148,25 +184,25 @@ describe("FooterView states", () => {
 
   it("shows the skeleton while loading", () => {
     const loading = turn("u1", [])
-    const { container } = render(() => (
+    render(() => (
       <FooterView {...props({ turns: [loading], selected: loading, files: [], loading: true, expanded: true })} />
     ))
-    expect(container.querySelectorAll(".ocf-skeleton").length).toBe(3)
+    expect(document.querySelectorAll(".ocf-skeleton").length).toBe(3)
   })
 
   it("limits the rendered rows and reports the remainder", () => {
     const many = Array.from({ length: 205 }, (_, index) => file(`src/${index}.ts`))
     const big = turn("u1", many)
-    const { container } = render(() => (
+    render(() => (
       <FooterView {...props({ turns: [big], selected: big, files: many, expanded: true })} />
     ))
-    expect(container.textContent).toContain("and 5 more")
+    expect(document.body.textContent).toContain("and 5 more")
   })
 
   it("closes on Escape", () => {
     const onToggle = vi.fn()
-    const { container } = render(() => <FooterView {...props({ expanded: true, onToggle })} />)
-    fireEvent.keyDown(container.querySelector(".ocf-panel")!, { key: "Escape" })
+    render(() => <FooterView {...props({ expanded: true, onToggle })} />)
+    fireEvent.keyDown(document, { key: "Escape" })
     expect(onToggle).toHaveBeenCalled()
   })
 
@@ -174,13 +210,14 @@ describe("FooterView states", () => {
     const first = turn("u1", [file("a.ts")])
     const second = turn("u2", [file("b.ts")])
     const onNext = vi.fn()
-    const { container } = render(() => (
+    render(() => (
       <FooterView
         {...props({ turns: [first, second], selected: first, selectedIndex: 0, files: first.files, expanded: true, onNext })}
       />
     ))
-    const next = container.querySelector('[aria-label="Next turn"]') as HTMLButtonElement
+    const next = document.querySelector('[aria-label="Next turn"]') as HTMLButtonElement
     fireEvent.click(next)
     expect(onNext).toHaveBeenCalled()
   })
 })
+

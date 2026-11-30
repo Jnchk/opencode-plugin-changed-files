@@ -61,7 +61,7 @@ After a published release:
 
 | Option | Default | Values | Meaning |
 | --- | --- | --- | --- |
-| `detail` | `"off"` | `"off"`, `"onDemand"` | `off` is Phase B: file names only. `onDemand` is Phase C: load diff stats when a turn expands. |
+| `detail` | `"off"` | `"off"`, `"onDemand"` | `off` is Phase B: file names only. `onDemand` is Phase C: load diff stats for the selected turn and card rows. |
 | `maxTurns` | `20` | `1..200` | Turns kept by the footer. |
 | `showWhenEmpty` | `false` | boolean | Show a compact empty/unavailable bar instead of hiding. |
 | `autoLoadDetail` | `false` | boolean | With `detail: "onDemand"`, preload the newest turns. Defaults off to avoid N+1 requests. |
@@ -83,20 +83,28 @@ After a published release:
 ### Phase C (`detail: "onDemand"`)
 
 - Adds `SessionDiffSource` on top of B without changing B's data path.
-- Calls `session.server.client.session.diff({ sessionID, from: userMessageID })` only when a turn expands.
-- Shows `+X −Y` and the file kind. Binary files show `binary` and no line counts.
+- Calls `session.server.client.session.diff({ sessionID, from: userMessageID })` once for the selected turn to show
+  its stats on the floating pill, and lazily for other turns when the card navigates to them.
+- Shows `+X −Y` and the file kind in the card and the first two files on the pill. Binary files show `binary` and no
+  line counts.
 - Keeps a per-turn stats cache, at most `maxDetailRequests` concurrent requests, aborts on session switch, and turns
   timeouts and failures into a retry action.
 - Never keeps the returned patch in memory.
 
 ## UI
 
-- Collapsed bar is ~36px tall; expanded panel is capped at 40vh with scrolling.
-- Defaults to the newest turn that has changes.
-- Previous/next turn buttons, `Esc` to close, `aria-expanded` on the summary, and keyboard-focusable rows.
-- Clicking a file calls `Changes.focus(session, path)` from the built-in Review plugin; clicking **Review** calls
-  `Changes.open(session)`. If Review is unavailable, the file opens through the app's link router.
+- A floating rounded pill sits at the bottom, matching the composer capsule's width and horizontal position. It follows
+  the layout when the side panel opens or closes, so it never spans the sidebar or the panel.
+- The pill is opaque and inherits the app's interface font. It shows the file count, the first two files with stats
+  (in C mode), and a **Review** button.
+- Clicking the pill toggles a compact rounded card above it (max 286px tall, scrollable). Clicking the pill again,
+  clicking anywhere outside the card, or pressing `Esc` closes it.
+- The card keeps previous/next turn navigation, `aria-expanded` on the pill, and keyboard-focusable rows.
+- Clicking a file calls `Changes.focus(session, path)` from the built-in Review plugin and closes the card; clicking
+  **Review** calls `Changes.open(session)`. If Review is unavailable, the file opens through the app's link router.
 - At most 200 rows render; the rest are summarized as “and N more”.
+- The footer hides when there are no changes, unless `showWhenEmpty` is on. Non-Git or unsupported VCS shows
+  “Changed files unavailable (Git snapshots required)”.
 - All copy comes from the plugin's `i18n` map.
 
 ## Architecture

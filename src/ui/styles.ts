@@ -1,88 +1,120 @@
 import type { JSX } from "solid-js"
 
 const border = "var(--v2-border-base, color-mix(in oklab, currentColor 14%, transparent))"
+const borderStrong = "var(--v2-border-strong, color-mix(in oklab, currentColor 20%, transparent))"
 const muted = "var(--v2-text-weak, color-mix(in oklab, currentColor 62%, transparent))"
 const background = "var(--v2-background-bg-base, transparent)"
-const surface = "var(--v2-background-bg-layer, color-mix(in oklab, currentColor 5%, transparent))"
-const radius = "var(--v2-radius-md, 6px)"
+const radius = "var(--v2-radius-md, 8px)"
+const cardRadius = "16px"
+const pillRadius = "13px"
 
 export const styles = {
-  footer: {
+  shell: {
     width: "100%",
-    "border-top": `1px solid ${border}`,
-    background,
-    color: "inherit",
-    "font-size": "12px",
-    "line-height": "1.4",
+    "min-height": "50px",
+    display: "flex",
+    "justify-content": "center",
+    padding: "0 12px 10px",
     "box-sizing": "border-box",
+    "pointer-events": "none",
   },
-  bar: {
+  pill: {
+    width: "100%",
+    "max-width": "760px",
+    height: "40px",
     display: "flex",
     "align-items": "center",
-    gap: "8px",
-    height: "36px",
-    padding: "0 10px",
+    gap: "6px",
+    padding: "0 6px 0 12px",
+    border: `1px solid ${borderStrong}`,
+    "border-radius": pillRadius,
+    "background-color": "var(--v2-background-bg-deep, #ffffff)",
+    "background-image": "linear-gradient(var(--v2-background-bg-base, transparent), var(--v2-background-bg-base, transparent))",
+    color: "inherit",
+    "font-family": "inherit",
+    "box-shadow": "0 8px 24px rgba(0, 0, 0, 0.10)",
+    "pointer-events": "auto",
     "box-sizing": "border-box",
   },
-  summaryButton: {
+  pillMain: {
     display: "flex",
     "align-items": "center",
     gap: "8px",
     flex: "1 1 auto",
     "min-width": "0",
     height: "100%",
-    padding: "0 4px",
+    padding: "0 4px 0 0",
     border: "none",
     background: "transparent",
     color: "inherit",
-    "font": "inherit",
+    font: "inherit",
     "text-align": "left",
     cursor: "pointer",
-    "border-radius": radius,
+    "border-radius": `${pillRadius} 0 0 ${pillRadius}`,
   },
   dot: {
-    width: "6px",
-    height: "6px",
+    width: "7px",
+    height: "7px",
     "border-radius": "50%",
     background: "var(--v2-text-success, #3fb950)",
     "flex-shrink": "0",
   },
   summaryText: {
-    "font-weight": "500",
+    "font-weight": "550",
     "white-space": "nowrap",
     "flex-shrink": "0",
+    "font-size": "12px",
   },
-  summaryFiles: {
+  pillFiles: {
     display: "flex",
     gap: "10px",
     "min-width": "0",
     overflow: "hidden",
     color: muted,
     "white-space": "nowrap",
+    "font-family": "inherit",
+    "font-size": "11.5px",
   },
-  summaryFile: {
+  pillFile: {
+    display: "flex",
+    "align-items": "center",
+    gap: "4px",
+    "min-width": "0",
+    overflow: "hidden",
+  },
+  pillFileName: {
     overflow: "hidden",
     "text-overflow": "ellipsis",
+    "white-space": "nowrap",
   },
   stats: {
     color: muted,
     "font-variant-numeric": "tabular-nums",
     "white-space": "nowrap",
     "flex-shrink": "0",
+    "font-size": "11.5px",
+  },
+  chevron: {
+    color: muted,
+    "font-size": "10px",
+    "flex-shrink": "0",
+    "margin-left": "2px",
   },
   action: {
     display: "inline-flex",
     "align-items": "center",
     gap: "4px",
-    height: "26px",
-    padding: "0 8px",
-    border: `1px solid ${border}`,
-    "border-radius": radius,
+    height: "28px",
+    padding: "0 10px",
+    border: `1px solid ${borderStrong}`,
+    "border-radius": "9px",
     background: "transparent",
     color: "inherit",
+    "font-size": "12px",
     font: "inherit",
     cursor: "pointer",
     "flex-shrink": "0",
+    "white-space": "nowrap",
   },
   iconButton: {
     display: "inline-flex",
@@ -99,27 +131,52 @@ export const styles = {
     cursor: "pointer",
     "flex-shrink": "0",
   },
-  panel: {
-    "border-top": `1px solid ${border}`,
-    "max-height": "40vh",
-    overflow: "auto",
+  card: {
+    width: "100%",
+    "max-height": "286px",
+    "border-radius": cardRadius,
+    border: `1px solid ${borderStrong}`,
+    "background-color": "var(--v2-background-bg-deep, #ffffff)",
+    "background-image": "linear-gradient(var(--v2-background-bg-base, transparent), var(--v2-background-bg-base, transparent))",
+    color: "inherit",
+    "font-family": "inherit",
+    "box-shadow": "0 18px 50px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14)",
+    overflow: "hidden",
     display: "flex",
     "flex-direction": "column",
+    "box-sizing": "border-box",
   },
-  panelHeader: {
+  dialog: {
+    position: "fixed",
+    left: "50%",
+    bottom: "62px",
+    transform: "translateX(-50%)",
+    width: "760px",
+    "max-width": "calc(100vw - 32px)",
+    "max-height": "286px",
+    margin: "0",
+    padding: "0",
+    border: "none",
+    background: "transparent",
+    overflow: "visible",
+    color: "inherit",
+    "pointer-events": "auto",
+    "z-index": "2147483000",
+  },
+  cardHeader: {
     display: "flex",
     "align-items": "center",
-    gap: "8px",
-    padding: "6px 10px",
-    position: "sticky",
-    top: "0",
-    background,
-    "z-index": "1",
+    gap: "7px",
+    padding: "7px 8px 7px 14px",
+    "border-bottom": `1px solid ${border}`,
+    "font-size": "12px",
+    "flex-shrink": "0",
   },
-  panelTitle: {
-    "font-weight": "600",
+  cardTitle: {
+    "font-weight": "650",
+    "white-space": "nowrap",
   },
-  turnCounter: {
+  cardCounter: {
     color: muted,
     "white-space": "nowrap",
     "font-variant-numeric": "tabular-nums",
@@ -127,10 +184,19 @@ export const styles = {
   spacer: {
     flex: "1 1 auto",
   },
-  list: {
+  cardList: {
     display: "flex",
     "flex-direction": "column",
-    padding: "0 6px 6px",
+    padding: "4px 6px 6px",
+    overflow: "auto",
+    "min-height": "0",
+  },
+  cardFooter: {
+    display: "flex",
+    "justify-content": "flex-end",
+    gap: "8px",
+    padding: "7px 10px 10px",
+    "flex-shrink": "0",
   },
   fileRow: {
     display: "grid",
@@ -146,16 +212,19 @@ export const styles = {
     "text-align": "left",
     cursor: "pointer",
     "border-radius": radius,
+    "font-size": "12px",
   },
   filePath: {
     overflow: "hidden",
     "text-overflow": "ellipsis",
     "white-space": "nowrap",
-    "font-family": "var(--v2-font-family-mono, ui-monospace, monospace)",
+    "font-family": "inherit",
+    "font-size": "11.5px",
   },
   kind: {
     color: muted,
     "white-space": "nowrap",
+    "font-size": "11.5px",
   },
   empty: {
     padding: "12px 10px",
@@ -172,14 +241,8 @@ export const styles = {
     height: "22px",
     margin: "4px 8px",
     "border-radius": radius,
-    background: surface,
+    background: background,
     "animation": "opencode-changed-files-pulse 1.4s ease-in-out infinite",
-  },
-  panelFooter: {
-    display: "flex",
-    "justify-content": "flex-end",
-    gap: "8px",
-    padding: "6px 10px 10px",
   },
   hidden: {
     display: "none",

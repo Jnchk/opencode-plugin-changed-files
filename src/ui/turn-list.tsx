@@ -15,6 +15,7 @@ export function TurnList(props: {
   detailMode: "off" | "onDemand"
   loading: boolean
   detailLoading: boolean
+  unavailable: boolean
   error?: string
   t: Translate
   onPrevious: () => void
@@ -23,6 +24,7 @@ export function TurnList(props: {
   onReview: () => void
   onFile: (path: string) => void
   onClose: () => void
+  cardRef?: (element: HTMLDivElement) => void
 }) {
   let closeRef: HTMLButtonElement | undefined
   onMount(() => closeRef?.focus())
@@ -34,26 +36,15 @@ export function TurnList(props: {
 
   return (
     <div
-      id="changed-files-panel"
-      class="ocf-panel"
-      style={styles.panel}
-      role="region"
-      aria-label={props.t("footer.title")}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault()
-          props.onClose()
-        }
-      }}
+      id="changed-files-card"
+      ref={props.cardRef}
+      class="ocf-card"
+      style={styles.card}
     >
-      <div style={styles.panelHeader}>
-        <span style={styles.panelTitle}>{props.t("footer.title")}</span>
-        <span style={styles.turnCounter}>
-          ·{" "}
-          {props.t("footer.turn", {
-            index: props.selectedIndex + 1,
-            total: props.turns.length,
-          })}
+      <div style={styles.cardHeader}>
+        <span style={styles.cardTitle}>{props.t("footer.title")}</span>
+        <span style={styles.cardCounter}>
+          · {props.t("footer.turn", { index: props.selectedIndex + 1, total: props.turns.length })}
         </span>
         <span style={styles.spacer} />
         <button
@@ -82,14 +73,16 @@ export function TurnList(props: {
           class="ocf-icon"
           style={styles.iconButton}
           aria-label={props.t("footer.collapse")}
+          aria-expanded={true}
+          aria-controls="changed-files-card"
           onClick={props.onClose}
         >
           ×
         </button>
       </div>
 
-      <div style={styles.list}>
-        <Show when={props.error}>
+      <div style={styles.cardList}>
+        <Show when={props.error && props.files.length > 0}>
           <div style={styles.error} role="alert">
             <span>{props.t("footer.error")}</span>
             <button type="button" class="ocf-action" style={styles.action} onClick={props.onRetry}>
@@ -104,13 +97,18 @@ export function TurnList(props: {
           </div>
         </Show>
 
-        <Show when={props.files.length > 0} fallback={<EmptyState
-          unavailable={false}
-          loading={props.loading}
-          error={props.error}
-          t={props.t}
-          onRetry={props.onRetry}
-        />}>
+        <Show
+          when={props.files.length > 0}
+          fallback={
+            <EmptyState
+              unavailable={props.unavailable}
+              loading={props.loading}
+              error={props.error}
+              t={props.t}
+              onRetry={props.onRetry}
+            />
+          }
+        >
           <For each={visible()}>
             {(file) => (
               <FileRow file={file} detailMode={props.detailMode} t={props.t} onOpen={props.onFile} />
@@ -122,7 +120,7 @@ export function TurnList(props: {
         </Show>
       </div>
 
-      <div style={styles.panelFooter}>
+      <div style={styles.cardFooter}>
         <button type="button" class="ocf-action" style={styles.action} onClick={props.onReview}>
           {props.t("footer.review")}
         </button>

@@ -66,11 +66,13 @@ export function createFooterController(ctx: Context): FooterController {
   const [state, setState] = createSignal<ActiveFooterState | undefined>()
 
   const caches = new Map<string, SessionCache>()
+  const fileCache = new WeakMap<TurnRecord, TurnRecord["files"]>()
 
   let current: SessionCache | undefined
   let unsubscribe: (() => void) | undefined
   let generation = 0
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const connections = new Map<string, boolean>()
 
   const options = () => ({ directory: current?.directory, caseInsensitive: isWindows() })
 
@@ -112,6 +114,14 @@ export function createFooterController(ctx: Context): FooterController {
   function getCache(session: MountedSession): SessionCache {
     let cache = caches.get(session.key)
     if (!cache) {
+      if (caches.size >= 8) {
+        for (const key of caches.keys()) {
+          if (key !== current?.key) {
+            caches.delete(key)
+            break
+          }
+        }
+      }
       cache = {
         key: session.key,
         directory: session.directory,
@@ -148,6 +158,7 @@ export function createFooterController(ctx: Context): FooterController {
     generation += 1
     const mine = generation
     const cache = getCache(session)
+    cache.expanded = false
     current = cache
     subscribe(session, cache, mine)
     probeVcs(session, cache, mine)
@@ -155,6 +166,8 @@ export function createFooterController(ctx: Context): FooterController {
 
     if (!cache.historyLoaded && !cache.syncing) {
       void loadHistory(session, cache, mine)
+    } else if (cache.historyLoaded) {
+      ensureDetail(session, cache)
     }
   }
 
@@ -189,7 +202,8 @@ export function createFooterController(ctx: Context): FooterController {
     cache.selectedKey = reconcileSelection(previous, cache.turns, cache.selectedKey, previousDefault)
     debug("live", event.status, event.files.length)
     if (current === cache) publish()
-    maybeLoadDetail(session, cache)
+    ensureDetail(session, cache)
+    if (config.autoLoadDetail) autoLoad(session, cache)
   }
 
   async function loadHistory(session: MountedSession, cache: SessionCache, mine: number): Promise<void> {
@@ -204,7 +218,7 @@ export function createFooterController(ctx: Context): FooterController {
       if (mine !== generation) return
       const previous = cache.turns
       const previousDefault = latestTurnWithFiles(previous)?.key
-      const merged = mergeTurnLists(previous, history, options())
+      const merged = mergeTurnLists(previous, history, options(), session.server.data.session.message.list(session.id))
       cache.turns = limitTurns(merged, config.maxTurns)
       cache.historyLoaded = true
       cache.syncing = false
@@ -231,7 +245,7 @@ export function createFooterController(ctx: Context): FooterController {
       cache.signature = signatureOf(messages)
       debug("history", cache.turns.length, "turns")
       if (current === cache) publish()
-      maybeLoadDetail(session, cache)
+      ensureDetail(session, cache)
       if (config.autoLoadDetail) autoLoad(session, cache)
     } catch {
       if (mine !== generation) return
@@ -268,7 +282,7 @@ export function createFooterController(ctx: Context): FooterController {
       if (mine !== generation) return
       const previous = cache.turns
       const previousDefault = latestTurnWithFiles(previous)?.key
-      cache.turns = limitTurns(mergeTurnLists(previous, history, options()), config.maxTurns)
+      cache.turns = limitTurns(mergeTurnLists(previous, history, options(), session.server.data.session.message.list(session.id)), config.maxTurns)
       cache.selectedKey = reconcileSelection(previous, cache.turns, cache.selectedKey, previousDefault)
       cache.signature = signatureOf(session.server.data.session.message.list(session.id))
       if (current === cache) publish()
@@ -285,7 +299,7 @@ export function createFooterController(ctx: Context): FooterController {
 
     const info = readVcsInfo(session)
     if (info) {
-      setUnavailable(cache, info.provider ? info.provider !== "git" : false, mine)
+      setUnavailable(cache, info.provider !== "git", mine)
       return
     }
 
@@ -293,8 +307,7 @@ export function createFooterController(ctx: Context): FooterController {
       .get({ location: { directory: session.directory } })
       .then((result) => {
         if (mine !== generation) return
-        const provider = result?.data?.provider
-        setUnavailable(cache, provider ? provider !== "git" : false, mine)
+        setUnavailable(cache, result?.data?.provider !== "git", mine)
       })
       .catch((error: unknown) => {
         if (mine !== generation) return
@@ -320,11 +333,11 @@ export function createFooterController(ctx: Context): FooterController {
     return selectedTurn(cache.turns, cache.selectedKey)
   }
 
-  function maybeLoadDetail(session: MountedSession, cache: SessionCache): void {
-    if (config.detail !== "onDemand" || !cache.expanded) return
+  function ensureDetail(session: MountedSession, cache: SessionCache): void {
+    if (config.detail !== "onDemand") return
     const turn = turnFor(cache)
     if (!turn) return
-    if (turn.detail.status === "ready" || turn.detail.status === "loading") return
+    if (turn.detail.status !== "idle") return
     if (turn.files.length === 0) return
     void loader.load(session, turn)
   }
@@ -350,7 +363,7 @@ export function createFooterController(ctx: Context): FooterController {
     withSession((session, cache) => {
       cache.expanded = !cache.expanded
       publish()
-      if (cache.expanded) maybeLoadDetail(session, cache)
+      if (cache.expanded) ensureDetail(session, cache)
     })
   }
 
@@ -359,7 +372,7 @@ export function createFooterController(ctx: Context): FooterController {
       if (!cache.turns.some((turn) => turn.key === key)) return
       cache.selectedKey = key
       publish()
-      maybeLoadDetail(session, cache)
+      ensureDetail(session, cache)
     })
   }
 
@@ -369,7 +382,7 @@ export function createFooterController(ctx: Context): FooterController {
       if (!key) return
       cache.selectedKey = key
       publish()
-      maybeLoadDetail(session, cache)
+      ensureDetail(session, cache)
     })
   }
 
@@ -385,8 +398,11 @@ export function createFooterController(ctx: Context): FooterController {
   }
 
   function filesFor(turn: TurnRecord): TurnRecord["files"] {
-    if (turn.detail.status !== "ready") return turn.files
-    return mergeFiles(turn.files, turn.detail.files, options())
+    const cached = fileCache.get(turn)
+    if (cached) return cached
+    const files = turn.detail.status !== "ready" ? turn.files : mergeFiles(turn.files, turn.detail.files, options())
+    fileCache.set(turn, files)
+    return files
   }
 
   function openFile(path: string): void {
@@ -434,6 +450,19 @@ export function createFooterController(ctx: Context): FooterController {
     scheduleRefresh(session, cache, generation)
   })
 
+  createEffect(() => {
+    const session = ctx.sessions.current()
+    if (!session) return
+    const connected = session.server.connected
+    const cache = caches.get(session.key)
+    if (!cache) return
+    const previous = connections.get(session.key)
+    connections.set(session.key, connected)
+    if (previous === false && connected && cache.historyLoaded) {
+      scheduleRefresh(session, cache, generation)
+    }
+  })
+
   onCleanup(() => {
     if (refreshTimer) clearTimeout(refreshTimer)
     loader.abortAll()
@@ -465,3 +494,4 @@ function statusOf(error: unknown): number | undefined {
   if (typeof record.statusCode === "number") return record.statusCode
   return undefined
 }
+

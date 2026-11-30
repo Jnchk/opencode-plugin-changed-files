@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Changed files footer — option 2 mockup</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f6f7;
+        --panel: #ffffff;
+        --panel-soft: #fbfbfc;
+        --text: #1f2328;
+        --muted: #6b7280;
+        --faint: #9ca3af;
+        --border: rgba(15, 23, 42, 0.11);
+        --border-strong: rgba(15, 23, 42, 0.18);
+        --success: #2ea043;
+        --accent: #3b82f6;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --shadow: 0 18px 50px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #0f1115;
+          --panel: #171a20;
+          --panel-soft: #1c2027;
+          --text: #e6e8eb;
+          --muted: #9aa2af;
+          --faint: #6f7885;
+          --border: rgba(255, 255, 255, 0.12);
+          --border-strong: rgba(255, 255, 255, 0.2);
+          --success: #3fb950;
+          --accent: #58a6ff;
+          --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        padding: 28px 22px 44px;
+      }
+      .page { max-width: 1040px; margin: 0 auto; }
+      h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.01em; }
+      .lede { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+      h2 { font-size: 13px; margin: 0; font-weight: 650; letter-spacing: 0.01em; }
+      .section-label { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
+      .section-label span { color: var(--muted); font-size: 12px; }
+      .stage {
+        position: relative;
+        min-height: 520px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel-soft);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex: none; }
+      .timeline { flex: 1; padding: 18px 8% 0; display: flex; flex-direction: column; gap: 12px; }
+      .bubble {
+        max-width: 520px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .bubble.user { align-self: flex-end; background: var(--panel); }
+      .composer-wrap { padding: 10px 8% 10px; display: flex; justify-content: center; }
+      .composer {
+        width: 760px;
+        max-width: 100%;
+        min-height: 84px;
+        border-radius: 16px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        padding: 12px 14px;
+        color: var(--faint);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        position: relative;
+      }
+      .composer .row { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 12px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px;
+        color: var(--muted); background: var(--panel-soft); font-size: 11px;
+      }
+      .send {
+        margin-left: auto; width: 26px; height: 26px; border-radius: 8px;
+        background: var(--text); color: var(--panel); display: grid; place-items: center;
+        font-size: 14px;
+      }
+      .footer-area {
+        display: flex; justify-content: center; padding: 0 8% 12px;
+        position: relative;
+      }
+      .pill {
+        width: 760px; max-width: 100%; height: 40px;
+        display: flex; align-items: center; gap: 9px;
+        padding: 0 8px 0 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 13px;
+        background: var(--panel);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+        position: relative; z-index: 2;
+      }
+      .pill .summary { font-weight: 600; white-space: nowrap; }
+      .pill .files {
+        display: flex; gap: 12px; min-width: 0; overflow: hidden;
+        color: var(--muted); white-space: nowrap; font-family: var(--mono); font-size: 11.5px;
+      }
+      .pill .files span { overflow: hidden; text-overflow: ellipsis; }
+      .stats { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
+      .chev { color: var(--faint); font-size: 11px; margin-left: 2px; }
+      .grow { flex: 1 1 auto; }
+      .review {
+        height: 28px; padding: 0 10px;
+        border: 1px solid var(--border-strong); border-radius: 9px;
+        background: transparent; color: var(--text); font: inherit; font-size: 12px;
+        white-space: nowrap;
+      }
+      .card {
+        position: absolute;
+        z-index: 3;
+        width: 760px; max-width: calc(100% - 16%);
+        max-height: 286px;
+        bottom: 62px;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 1px solid var(--border-strong);
+        border-radius: 16px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex; flex-direction: column;
+      }
+      .card-head {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 10px 7px 14px;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+      }
+      .card-head .title { font-weight: 650; }
+      .card-head .counter { color: var(--muted); }
+      .icon {
+        width: 26px; height: 26px; border: none; border-radius: 8px;
+        background: transparent; color: var(--muted); font: inherit; font-size: 14px;
+        display: grid; place-items: center;
+      }
+      .card-list { overflow: auto; padding: 4px 6px 6px; }
+      .row {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 10px; align-items: center;
+        padding: 5px 8px; border-radius: 8px;
+        font-size: 12px;
+      }
+      .row:nth-child(odd) { background: color-mix(in oklab, var(--text) 3%, transparent); }
+      .path {
+        font-family: var(--mono); font-size: 11.5px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .kind { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+      .card-foot { display: flex; justify-content: flex-end; padding: 7px 10px 10px; }
+      .note {
+        margin: 10px 0 0; color: var(--muted); font-size: 12px;
+        display: flex; gap: 8px; align-items: flex-start;
+      }
+      .note strong { color: var(--text); font-weight: 600; }
+      .swatches { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+      .swatch { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+      .swatch i { width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--border); display: inline-block; }
+      .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 8px; }
+      .legend b { color: var(--text); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>Changed files footer — 方案二 mockup</h1>
+      <p class="lede">
+        悬浮圆角胶囊固定在底部居中；点击后在胶囊上方弹出小圆角卡片。下面是默认态和卡片打开态。
+      </p>
+
+      <div class="section-label">
+        <h2>A · 默认态：悬浮胶囊</h2>
+        <span>高 40px · 宽 760px · 圆角 13px · 不占满底部</span>
+      </div>
+      <div class="stage">
+        <div class="topbar"><span class="dot"></span><span>opencode-plugin-changed-files / OpenCode changed-files GUI plugin</span></div>
+        <div class="timeline">
+          <div class="bubble user">把 footer 改成类似输入框的圆角长方形，不要占满底部。</div>
+          <div class="bubble">已编辑 24 个文件。底部现在显示本轮变更摘要，点击卡片可查看文件列表。</div>
+        </div>
+        <div class="composer-wrap">
+          <div class="composer">
+            添加后续消息，输入 / 使用命令，输入 @ 添加上下文…
+            <div class="row">
+              <span class="chip">+</span><span class="chip">Build</span><span class="chip">OpenCode Go / DeepSeek V4.1 Flash 1017</span>
+              <span class="send">↑</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-area">
+          <div class="pill">
+            <span class="dot"></span>
+            <span class="summary">24 files this turn</span>
+            <span class="files">
+              <span>.phase0-fixture-2.txt</span>
+              <span>docs/phase-0-contract.md <span class="stats">+23 −4</span></span>
+              <span>src/domain/merge.ts <span class="stats">+21 −6</span></span>
+            </span>
+            <span class="grow"></span>
+            <span class="chev">⌃</span>
+            <button class="review">Review</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">
+        <h2>B · 点击胶囊后：紧凑卡片</h2>
+        <span>宽 760px · 最大高 286px · 圆角 16px · 向上浮出</span>
+      </div>
+      <div class="stage">
+        <div class="topbar"><span class="dot"></span><span>opencode-plugin-changed-files / OpenCode changed-files GUI plugin</span></div>
+        <div class="timeline">
+          <div class="bubble user">把 footer 改成类似输入框的圆角长方形，不要占满底部。</div>
+          <div class="bubble">卡片会盖住输入框上半部分；如果不想遮挡，推荐方案一：点击胶囊直接打开内置 Review。</div>
+        </div>
+        <div class="composer-wrap" style="opacity: 0.45">
+          <div class="composer">
+            添加后续消息，输入 / 使用命令，输入 @ 添加上下文…
+            <div class="row">
+              <span class="chip">+</span><span class="chip">Build</span><span class="chip">OpenCode Go / DeepSeek V4.1 Flash 1017</span>
+              <span class="send">↑</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="title">Changed files</span>
+            <span class="counter">· Turn 1 of 1</span>
+            <span class="grow"></span>
+            <button class="icon" aria-label="Previous turn">‹</button>
+            <button class="icon" aria-label="Next turn">›</button>
+            <button class="icon" aria-label="Close">×</button>
+          </div>
+          <div class="card-list">
+            <div class="row"><span class="path">.phase0-fixture-2.txt</span><span class="stats">—</span><span class="kind">changed</span></div>
+            <div class="row"><span class="path">docs/phase-0-contract.md</span><span class="stats">+23 −4</span><span class="kind">modified</span></div>
+            <div class="row"><span class="path">docs/regression-matrix.md</span><span class="stats">+22 −0</span><span class="kind">added</span></div>
+            <div class="row"><span class="path">examples/opencode.jsonc</span><span class="stats">+17 −0</span><span class="kind">added</span></div>
+            <div class="row"><span class="path">src/domain/merge.ts</span><span class="stats">+21 −6</span><span class="kind">modified</span></div>
+            <div class="row"><span class="path">src/domain/turns.ts</span><span class="stats">+23 −1</span><span class="kind">modified</span></div>
+            <div class="row"><span class="path">src/sources/history.ts</span><span class="stats">+40 −2</span><span class="kind">modified</span></div>
+            <div class="row"><span class="path">src/state/session-cache.ts</span><span class="stats">+33 −7</span><span class="kind">modified</span></div>
+          </div>
+          <div class="card-foot"><button class="review">Review</button></div>
+        </div>
+
+        <div class="footer-area">
+          <div class="pill">
+            <span class="dot"></span>
+            <span class="summary">24 files this turn</span>
+            <span class="files">
+              <span>docs/phase-0-contract.md <span class="stats">+23 −4</span></span>
+              <span>src/domain/merge.ts <span class="stats">+21 −6</span></span>
+            </span>
+            <span class="grow"></span>
+            <span class="chev">⌄</span>
+            <button class="review">Review</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="note">
+        <span>ⓘ</span>
+        <span>
+          <strong>取舍：</strong>方案二卡片会盖住输入框上半部分。如果你更在意不遮挡输入框，方案一（点击胶囊直接打开内置 Review）会更干净；
+          方案二适合希望“不离开会话就能扫一眼文件列表”的场景。
+        </span>
+      </p>
+      <div class="legend">
+        <span><b>胶囊：</b>40px 高，圆角 13px，底部居中，左右留白</span>
+        <span><b>卡片：</b>16px 圆角，最大 286px 高，可滚动，带阴影</span>
+        <span><b>统计：</b>只为当前最新一轮加载一次 diff</span>
+      </div>
+    </div>
+  </body>
+</html>

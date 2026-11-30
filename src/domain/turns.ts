@@ -182,6 +182,7 @@ export function mergeTurnLists(
   existing: readonly TurnRecord[],
   history: readonly TurnRecord[],
   options: GroupOptions = {},
+  messages?: readonly HistoryMessage[],
 ): TurnRecord[] {
   const result: TurnRecord[] = []
   const byKey = new Map(existing.map((turn) => [turn.key, turn]))
@@ -208,7 +209,28 @@ export function mergeTurnLists(
 
   const known = new Set(result.map((turn) => turn.key))
   for (const turn of existing) {
-    if (!known.has(turn.key) && turn.key.startsWith("live:")) result.push(turn)
+    if (known.has(turn.key) || !turn.key.startsWith("live:")) continue
+
+    // A synthetic turn can be attributed once its assistant message reaches history. Merge it into the owner and do
+    // not keep a duplicate unattributed turn.
+    const assistantID = turn.key.slice("live:".length)
+    const ownerKey = messages ? turnKeyForAssistant(messages, assistantID) : undefined
+    const ownerIndex = ownerKey ? result.findIndex((item) => item.key === ownerKey) : -1
+    if (ownerIndex >= 0) {
+      const owner = result[ownerIndex]!
+      result[ownerIndex] = {
+        ...owner,
+        files: mergeFiles(owner.files, turn.files, {
+          directory: options.directory,
+          caseInsensitive: options.caseInsensitive,
+        }),
+        status: preferStatus(owner.status, turn.status),
+        completedAt: owner.completedAt ?? turn.completedAt,
+      }
+      continue
+    }
+
+    result.push(turn)
   }
 
   return result.sort((a, b) => a.startedAt - b.startedAt)

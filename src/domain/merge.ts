@@ -93,11 +93,15 @@ export function mergeFiles(
       kind,
     }
 
-    if (change.additions !== undefined) next.additions = change.additions
-    else if (change.additions === undefined && change.kind === "delete") next.additions = undefined
-    if (change.deletions !== undefined) next.deletions = change.deletions
-    else if (change.deletions === undefined && change.kind === "delete") next.deletions = undefined
-    if (change.binary !== undefined) next.binary = change.binary
+    if (change.binary) {
+      next.binary = true
+      next.additions = undefined
+      next.deletions = undefined
+    } else {
+      if (change.additions !== undefined) next.additions = change.additions
+      if (change.deletions !== undefined) next.deletions = change.deletions
+      if (change.binary === false) next.binary = false
+    }
     if (change.source === "diff" || change.kind !== "unknown") next.source = change.source
 
     merged.set(key, next)
@@ -114,7 +118,18 @@ function normalizeDisplayPath(path: string, options: PathOptions): string {
   if (display.startsWith("file://")) display = display.slice("file://".length)
   display = stripDirectory(display, options.directory)
   display = display.replace(/\/{2,}/g, "/").replace(/^\.\//, "")
-  return options.caseInsensitive ? display.toLowerCase() : display
+
+  const parts: string[] = []
+  for (const part of display.split("/")) {
+    if (!part || part === ".") continue
+    if (part === "..") {
+      parts.pop()
+      continue
+    }
+    parts.push(part)
+  }
+  const normalized = parts.join("/")
+  return options.caseInsensitive ? normalized.toLowerCase() : normalized
 }
 
 export function fileChangesFromPaths(

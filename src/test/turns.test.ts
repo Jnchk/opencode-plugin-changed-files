@@ -138,6 +138,26 @@ describe("mergeTurnLists", () => {
     expect(merged[0]?.files.map((file) => file.path)).toEqual(["a.ts", "b.ts"])
     expect(merged[0]?.detail.status).toBe("ready")
   })
+
+  it("folds a synthetic live turn into its owner once history arrives", () => {
+    const messages: HistoryMessage[] = [
+      message({ id: "u1", type: "user", time: { created: 1 } }),
+      message({ id: "a1", type: "assistant", time: { created: 2, completed: 3 } }),
+    ]
+    const history = groupTurns([
+      message({ id: "u1", type: "user", time: { created: 1 } }),
+      message({ id: "a1", type: "assistant", time: { created: 2, completed: 3 }, snapshot: { files: ["a.ts"] } }),
+    ])
+    const synthetic = applyLiveEvent(
+      [],
+      { sessionID: "s", assistantMessageID: "a1", status: "complete", files: ["b.ts"], at: 4 },
+      messages,
+    )
+    const merged = mergeTurnLists(synthetic, history, {}, messages)
+    expect(merged).toHaveLength(1)
+    expect(merged[0]?.key).toBe("u1")
+    expect(merged[0]?.files.map((file) => file.path)).toEqual(["a.ts", "b.ts"])
+  })
 })
 
 describe("selector", () => {

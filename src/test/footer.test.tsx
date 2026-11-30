@@ -42,6 +42,7 @@ function props(overrides: Partial<FooterViewProps> = {}): FooterViewProps {
     unavailable: false,
     loading: false,
     showWhenEmpty: false,
+    sideOpen: false,
     t,
     plural,
     onToggle: vi.fn(),

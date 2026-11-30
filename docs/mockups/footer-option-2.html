@@ -105,11 +105,11 @@
         font-size: 14px;
       }
       .footer-area {
-        display: flex; justify-content: center; padding: 0 8% 12px;
+        display: flex; justify-content: center; padding: 0 12px 12px;
         position: relative;
       }
       .pill {
-        width: 760px; max-width: 100%; height: 40px;
+        width: 100%; max-width: none; height: 40px;
         display: flex; align-items: center; gap: 9px;
         padding: 0 8px 0 12px;
         border: 1px solid var(--border-strong);
@@ -196,7 +196,7 @@
 
       <div class="section-label">
         <h2>A · 默认态：悬浮胶囊</h2>
-        <span>高 40px · 宽 760px · 圆角 13px · 不占满底部</span>
+        <span>高 40px · 占满聊天列 · 圆角 13px · 不覆盖侧栏</span>
       </div>
       <div class="stage">
         <div class="topbar"><span class="dot"></span><span>opencode-plugin-changed-files / OpenCode changed-files GUI plugin</span></div>
@@ -294,10 +294,11 @@
         </span>
       </p>
       <div class="legend">
-        <span><b>胶囊：</b>40px 高，圆角 13px，底部居中，左右留白</span>
-        <span><b>卡片：</b>16px 圆角，最大 286px 高，可滚动，带阴影</span>
+        <span><b>胶囊：</b>40px 高，圆角 13px，占满聊天列</span>
+        <span><b>卡片：</b>宽 760px，16px 圆角，最大 286px 高，可滚动</span>
         <span><b>统计：</b>只为当前最新一轮加载一次 diff</span>
       </div>
     </div>
   </body>
 </html>
+

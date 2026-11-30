@@ -14,6 +14,7 @@ export interface FooterViewProps {
   loading: boolean
   error?: string
   showWhenEmpty: boolean
+  sideOpen: boolean
   t: Translate
   plural: Pluralize
   onToggle: () => void

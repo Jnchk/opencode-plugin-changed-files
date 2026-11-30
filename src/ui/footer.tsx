@@ -65,7 +65,7 @@ export function FooterView(props: FooterViewProps) {
     if (!dialog || !pill) return
     const rect = pill.getBoundingClientRect()
     if (rect.width <= 0) return
-    const width = Math.min(Math.max(320, rect.width), window.innerWidth - 32)
+    const width = Math.min(Math.max(320, rect.width), 760, window.innerWidth - 32)
     dialog.style.left = `${rect.left + rect.width / 2}px`
     dialog.style.width = `${width}px`
     dialog.style.bottom = `${window.innerHeight - rect.top + 8}px`
@@ -90,6 +90,22 @@ export function FooterView(props: FooterViewProps) {
     return best
   }
 
+  const findChatColumn = (composer: HTMLElement): { left: number; width: number } | undefined => {
+    const viewport = window.innerWidth
+    let node = composer.parentElement
+    let best: { left: number; width: number } | undefined
+    while (node && node !== document.body) {
+      const rect = node.getBoundingClientRect()
+      const valid = rect.width > 200 && rect.left >= 120 && rect.right <= viewport + 1
+      const excludesSidePanel = !props.sideOpen || rect.right < viewport - 8
+      if (valid && excludesSidePanel) {
+        if (!best || rect.width > best.width) best = { left: rect.left, width: rect.width }
+      }
+      node = node.parentElement
+    }
+    return best
+  }
+
   let composerObserver: ResizeObserver | undefined
   let layoutFrame: number | undefined
   let syncTimer: ReturnType<typeof setInterval> | undefined
@@ -109,12 +125,15 @@ export function FooterView(props: FooterViewProps) {
 
     const rect = composer.getBoundingClientRect()
     if (rect.width < 200) return
-    const pad = 8
-    const width = Math.min(rect.width + pad * 2, window.innerWidth - 24)
-    const left = Math.min(Math.max(12, rect.left - pad), window.innerWidth - width - 12)
+    const column = findChatColumn(composer)
+    const width = column
+      ? Math.min(column.width, window.innerWidth - 24)
+      : Math.min(rect.width + 16, window.innerWidth - 24)
+    const center = rect.left + rect.width / 2
+    const left = Math.min(Math.max(12, center - width / 2), window.innerWidth - width - 12)
     pill.style.position = "fixed"
     pill.style.left = `${left}px`
-    pill.style.width = `${width}px`
+    pill.style.width = `${Math.max(320, width)}px`
     pill.style.maxWidth = "none"
     pill.style.bottom = "10px"
   }
@@ -325,6 +344,10 @@ export function ChangedFilesFooter() {
               loading={state().loading}
               error={state().error}
               showWhenEmpty={controller.config.showWhenEmpty}
+              sideOpen={(() => {
+                const session = ctx.sessions.current()
+                return session ? ctx.layout.side.opened(session) : false
+              })()}
               t={(key, params) => ctx.t(key, params)}
               plural={(key, count) => ctx.plural(key, count)}
               onToggle={controller.toggle}

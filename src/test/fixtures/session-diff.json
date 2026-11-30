@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "file": ".phase0-fixture-2.txt",
+      "patch": "diff --git a/.phase0-fixture-2.txt b/.phase0-fixture-2.txt\nnew file mode 100644\nindex 0000000..ce01362\n--- /dev/null\n+++ b/.phase0-fixture-2.txt\n@@ -0,0 +1 @@\n+hello\n",
+      "additions": 1,
+      "deletions": 0,
+      "status": "added"
+    }
+  ]
+}

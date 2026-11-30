@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "/absolute/path/to/opencode-plugin-changed-files",
+      "options": {
+        "detail": "onDemand",
+        "maxTurns": 20,
+        "showWhenEmpty": false,
+        "autoLoadDetail": false,
+        "maxDetailRequests": 2,
+        "includeSubagents": false,
+        "debug": false,
+      },
+    },
+  ],
+}

@@ -1,0 +1,35 @@
+{
+  "id": "evt_phase0_failed_derived",
+  "created": 1796046048128,
+  "type": "session.step.failed",
+  "location": {
+    "directory": "D:\\code\\opencode-plugin-changed-files"
+  },
+  "data": {
+    "sessionID": "ses_dd3505dafffenblUCyWsKLikR8",
+    "assistantMessageID": "msg_22cafa28c001A5dHQFigjhvF8L",
+    "error": {
+      "type": "provider",
+      "message": "The provider stream ended before the step completed"
+    },
+    "tokens": {
+      "input": 316,
+      "output": 27,
+      "reasoning": 149,
+      "cache": {
+        "read": 16896,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "snapshot": "010bd6b95d8f7bfd007d7ab03d8a12e668361ec1",
+    "files": [
+      ".phase0-fixture-2.txt"
+    ]
+  },
+  "durable": {
+    "aggregateID": "ses_dd3505dafffenblUCyWsKLikR8",
+    "seq": 15,
+    "version": 1
+  }
+}

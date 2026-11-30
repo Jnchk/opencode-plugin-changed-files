@@ -1,0 +1,147 @@
+{
+  "data": [
+    {
+      "id": "msg_22cafa269001uGOv9CeZfJWBsT",
+      "time": {
+        "created": 1796046037638
+      },
+      "text": "Create a new file named .phase0-fixture-2.txt in the current working directory. Its content must be exactly the word hello followed by a newline. Use the write tool. Do not read or modify any other file. Then stop.",
+      "type": "user"
+    },
+    {
+      "id": "msg_22cafa28c001A5dHQFigjhvF8L",
+      "time": {
+        "created": 1796046037648,
+        "firstToken": 1796046041230,
+        "streamed": 1796046043576,
+        "completed": 1796046044128
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "seaglass-alpha-free",
+        "providerID": "opencode"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "The user wants me to create a new file named `.phase0-fixture-2.txt` in the current working directory. Content must be exactly \"hello\" followed by a newline. Use the write tool. Don't read or modify any other file. Then stop.\n\nCurrent working directory: D:\\code\\opencode-plugin-changed-files\n\nSo path: D:\\code\\opencode-plugin-changed-files\\.phase0-fixture-2.txt or relative `.phase0-fixture-2.txt`. Content: \"hello\\n\".\n\nLet me just call the write tool.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796046041232,
+            "completed": 1796046043566
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_321abb1c9bc449b793bf0db6",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": ".phase0-fixture-2.txt",
+              "content": "hello\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: .phase0-fixture-2.txt"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796046043562,
+            "ran": 1796046043572,
+            "completed": 1796046043604
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "c73833c840b58ac7b906ba431896881c0178192e",
+        "end": "010bd6b95d8f7bfd007d7ab03d8a12e668361ec1",
+        "files": [
+          ".phase0-fixture-2.txt"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 316,
+        "output": 27,
+        "reasoning": 149,
+        "cache": {
+          "read": 16896,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_22cafbbf9001uHudkA3xRG41Pf",
+      "time": {
+        "created": 1796046044162,
+        "firstToken": 1796046045310,
+        "streamed": 1796046045777,
+        "completed": 1796046045896
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "seaglass-alpha-free",
+        "providerID": "opencode"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "The file was created. The user said \"Then stop.\" So I should stop without further actions. Maybe a minimal confirmation. The instruction says don't read or modify any other file. Just stop.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796046045313,
+            "completed": 1796046045768
+          }
+        },
+        {
+          "type": "text",
+          "text": "Created `.phase0-fixture-2.txt` with content `hello\\n`."
+        }
+      ],
+      "snapshot": {
+        "start": "010bd6b95d8f7bfd007d7ab03d8a12e668361ec1",
+        "end": "010bd6b95d8f7bfd007d7ab03d8a12e668361ec1",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 514,
+        "output": 23,
+        "reasoning": 56,
+        "cache": {
+          "read": 16896,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_22cafc2cf001H6i75LMV6Bulan",
+      "time": {
+        "created": 1796046045903
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ],
+  "cursor": {
+    "previous": "eyJpZCI6Im1zZ18yMmNhZmEyNjkwMDF1R092OUNlWmZKV0JzVCIsIm9yZGVyIjoiYXNjIiwiZGlyZWN0aW9uIjoicHJldmlvdXMifQ",
+    "next": "eyJpZCI6Im1zZ18yMmNhZmMyY2YwMDFINmk3NUxNVjZCdWxhbiIsIm9yZGVyIjoiYXNjIiwiZGlyZWN0aW9uIjoibmV4dCJ9"
+  }
+}

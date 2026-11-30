@@ -1,0 +1,26 @@
+export const en = {
+  "footer.title": "Changed files",
+  "footer.summary.one": "{{count}} file this turn",
+  "footer.summary.other": "{{count}} files this turn",
+  "footer.expand": "Show changed files",
+  "footer.collapse": "Hide changed files",
+  "footer.review": "Review",
+  "footer.previous": "Previous turn",
+  "footer.next": "Next turn",
+  "footer.turn": "Turn {{index}} of {{total}}",
+  "footer.empty": "No file changes in this turn",
+  "footer.unavailable": "Changed files unavailable (Git snapshots required)",
+  "footer.loading": "Loading changes…",
+  "footer.error": "Could not load changes",
+  "footer.retry": "Retry",
+  "footer.andMore": "and {{count}} more",
+  "footer.modified": "modified",
+  "footer.added": "added",
+  "footer.deleted": "deleted",
+  "footer.renamed": "renamed",
+  "footer.unknown": "changed",
+  "footer.binary": "binary",
+  "footer.stats": "+{{additions}} −{{deletions}}",
+}
+
+export type MessageKey = keyof typeof en

@@ -93,12 +93,13 @@ After a published release:
 
 ## UI
 
-- A floating rounded pill sits at the bottom, spanning the chat column between the left session list and the right side
-  panel. It follows the layout when the panel opens or closes, so it never covers the sidebar or the panel.
-- The pill is opaque and inherits the app's interface font. It shows the file count, the first two files with stats
-  (in C mode), and a **Review** button.
-- Clicking the pill toggles a compact rounded card above it (max 760px wide, 286px tall, scrollable), centered in the
-  chat column. Clicking the pill again, clicking anywhere outside the card, or pressing `Esc` closes it.
+- The changed-files row sits **inside the composer capsule**, directly under the composer's action row, sharing its
+  background, border, and rounded bottom corners. It inherits the app's interface font.
+- The row shows the file count, the first two files with stats (in C mode), and a **Review** button. Its width follows
+  the composer, so opening the side panel narrows it with the chat column. If a future app layout no longer exposes the
+  composer capsule, it falls back to a floating pill below the composer.
+- Clicking the row toggles a compact rounded card above the composer (max 760px wide, 286px tall, scrollable), centered
+  in the chat column. Clicking the row again, clicking anywhere outside the card, or pressing `Esc` closes it.
 - The card keeps previous/next turn navigation, `aria-expanded` on the pill, and keyboard-focusable rows.
 - Clicking a file calls `Changes.focus(session, path)` from the built-in Review plugin and closes the card; clicking
   **Review** calls `Changes.open(session)`. If Review is unavailable, the file opens through the app's link router.

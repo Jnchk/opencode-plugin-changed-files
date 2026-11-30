@@ -23,6 +23,7 @@ explicit fallback, not reproduced in the desktop app yet.
 | File click -> Review | required | required | Pass (E2E). The Review pane opened on the clicked file and the card closed. |
 | Keyboard / focus / Escape | required | required | Pass (unit). Pill `aria-expanded`, card focus, `Esc` close. |
 | Detail timeout / 404 / abort | n/a | retry or empty | Pass (unit). 404/400 degrade to empty; timeout/network become retryable errors; abort returns idle. |
-| Floating pill width | required | required | Pass (E2E). Spans the chat column, follows the side panel, and the card caps at 760px. |
+| Composer row | required | required | Pass (E2E). The changed-files row sits inside the composer capsule and follows its width. |
 | Card outside click / pill click | required | required | Pass (unit + E2E). Any pointer-down outside the card closes it. |
-| Opaque card and pill | required | required | Pass (E2E). Uses the app's deep background plus the base layer tint. |
+| Opaque card and row | required | required | Pass (E2E). The row shares the composer surface; the card uses the app's deep background plus the base layer tint. |
+

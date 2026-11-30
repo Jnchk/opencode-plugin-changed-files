@@ -29,6 +29,26 @@ const css = `
 .ocf-skeleton {
   animation: opencode-changed-files-pulse 1.4s ease-in-out infinite;
 }
+.ocf-shell.ocf-attached {
+  display: block !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+}
+.ocf-shell.ocf-attached .ocf-pill {
+  position: relative !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-top: 1px solid color-mix(in oklab, currentColor 12%, transparent) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .ocf-skeleton { animation: none; }
 }
@@ -38,10 +58,13 @@ const css = `
 `
 
 export function FooterView(props: FooterViewProps) {
+  let shellRef: HTMLDivElement | undefined
   let pillRef: HTMLDivElement | undefined
   let summaryRef: HTMLButtonElement | undefined
   let cardRef: HTMLDivElement | undefined
   let dialogRef: HTMLDialogElement | undefined
+  let capsuleRef: HTMLElement | undefined
+  let originalParent: Node | null | undefined
   let suppressUntil = 0
 
   const handleToggle = () => {
@@ -63,12 +86,14 @@ export function FooterView(props: FooterViewProps) {
     const dialog = dialogRef
     const pill = pillRef
     if (!dialog || !pill) return
-    const rect = pill.getBoundingClientRect()
-    if (rect.width <= 0) return
-    const width = Math.min(Math.max(320, rect.width), 760, window.innerWidth - 32)
-    dialog.style.left = `${rect.left + rect.width / 2}px`
+    const pillRect = pill.getBoundingClientRect()
+    if (pillRect.width <= 0) return
+    const composer = capsuleRef ? findComposer() : undefined
+    const top = composer ? composer.getBoundingClientRect().top - 36 : pillRect.top
+    const width = Math.min(Math.max(320, pillRect.width), 760, window.innerWidth - 32)
+    dialog.style.left = `${pillRect.left + pillRect.width / 2}px`
     dialog.style.width = `${width}px`
-    dialog.style.bottom = `${window.innerHeight - rect.top + 8}px`
+    dialog.style.bottom = `${window.innerHeight - top + 8}px`
   }
 
   const findComposer = (): HTMLElement | undefined => {
@@ -106,6 +131,43 @@ export function FooterView(props: FooterViewProps) {
     return best
   }
 
+  const findComposerCapsule = (composer: HTMLElement): HTMLElement | undefined => {
+    const input = composer.getBoundingClientRect()
+    let node = composer.parentElement
+    while (node && node !== document.body) {
+      const rect = node.getBoundingClientRect()
+      if (rect.width >= input.width - 1 && rect.bottom >= input.bottom - 4 && rect.height > input.height) {
+        const style = window.getComputedStyle(node)
+        const radius = parseFloat(style.borderTopLeftRadius) || 0
+        if (radius >= 8 && rect.width <= input.width + 140) return node
+      }
+      node = node.parentElement
+    }
+    return undefined
+  }
+
+  const attachToComposer = (): boolean => {
+    const shell = shellRef
+    const pill = pillRef
+    if (!shell || !pill) return false
+    const composer = findComposer()
+    const capsule = composer ? findComposerCapsule(composer) : undefined
+    if (!capsule) {
+      if (originalParent?.isConnected && shell.parentElement !== originalParent) {
+        originalParent.appendChild(shell)
+      }
+      capsuleRef = undefined
+      shell.classList.remove("ocf-attached")
+      return false
+    }
+
+    if (!originalParent) originalParent = shell.parentElement
+    if (shell.parentElement !== capsule) capsule.appendChild(shell)
+    capsuleRef = capsule
+    shell.classList.add("ocf-attached")
+    return true
+  }
+
   let composerObserver: ResizeObserver | undefined
   let layoutFrame: number | undefined
   let syncTimer: ReturnType<typeof setInterval> | undefined
@@ -113,6 +175,8 @@ export function FooterView(props: FooterViewProps) {
   const syncPill = () => {
     const pill = pillRef
     if (!pill) return
+    if (attachToComposer()) return
+
     const composer = findComposer()
     if (!composer) {
       pill.style.position = ""
@@ -225,6 +289,9 @@ export function FooterView(props: FooterViewProps) {
         if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(layoutFrame)
         else clearTimeout(layoutFrame)
       }
+      if (shellRef && originalParent?.isConnected && shellRef.parentElement !== originalParent) {
+        originalParent.appendChild(shellRef)
+      }
     })
   })
 
@@ -243,9 +310,9 @@ export function FooterView(props: FooterViewProps) {
   }
 
   return (
-    <div style={styles.shell}>
+    <div ref={(element) => (shellRef = element)} class="ocf-shell" style={styles.shell}>
       <style>{css}</style>
-      <div ref={(element) => (pillRef = element)} style={styles.pill}>
+      <div ref={(element) => (pillRef = element)} class="ocf-pill" style={styles.pill}>
         <button
           ref={(element) => (summaryRef = element)}
           type="button"
